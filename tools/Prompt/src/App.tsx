@@ -1,5 +1,18 @@
 import { useState, useMemo, useRef, KeyboardEvent } from 'react'
 import { Copy, Save, Check, LayoutDashboard } from 'lucide-react'
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+} from '@/components/ui/sidebar'
 
 // --- Types ---
 interface SaveResult { ok: boolean; path: string }
@@ -106,37 +119,43 @@ function generateMd(
 
 // --- Nav config ---
 const MENU_ITEMS = [
-  { id: 'claude', label: '設定 CLAUDE.md', icon: LayoutDashboard },
+  { id: 'claude', label: 'Dashboard', icon: LayoutDashboard },
 ]
 
-// --- Sidebar ---
-function Sidebar({ active, onNavigate }: { active: string; onNavigate: (id: string) => void }) {
+// --- AppSidebar ---
+function AppSidebar({ active, onNavigate }: { active: string; onNavigate: (id: string) => void }) {
   return (
-    <aside className="sidebar">
-      <div className="sidebar-logo">
-        <div className="logo-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"
-              stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
+    <Sidebar collapsible="none">
+      <SidebarHeader className="border-b border-sidebar-border px-4 py-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)] text-white shrink-0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"
+                stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </div>
+          <span className="font-mono text-[15px] font-bold tracking-tight">CLAUDE.md</span>
         </div>
-        <span className="logo-text">CLAUDE.md</span>
-      </div>
+      </SidebarHeader>
 
-      <nav className="sidebar-nav">
-        <p className="nav-group-label">MENU</p>
-        {MENU_ITEMS.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            className={`nav-item ${active === id ? 'nav-item--active' : ''}`}
-            onClick={() => onNavigate(id)}
-          >
-            <Icon size={16} />
-            <span>{label}</span>
-          </button>
-        ))}
-      </nav>
-    </aside>
+      <SidebarContent>
+        <SidebarGroup className="py-2">
+          <SidebarGroupLabel className="mb-1">Menu</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {MENU_ITEMS.map(({ id, label, icon: Icon }) => (
+                <SidebarMenuItem key={id}>
+                  <SidebarMenuButton isActive={active === id} onClick={() => onNavigate(id)}>
+                    <Icon />
+                    <span>{label}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+    </Sidebar>
   )
 }
 
@@ -196,8 +215,9 @@ export default function App() {
   }
 
   return (
-    <div className="app-layout">
-      <Sidebar active={active} onNavigate={setActive} />
+    <SidebarProvider style={{ '--sidebar-width': '220px' } as React.CSSProperties}>
+      <AppSidebar active={active} onNavigate={setActive} />
+      <SidebarInset className="flex-row overflow-hidden h-screen">
 
       {/* Form panel */}
       <div className="form-panel">
@@ -267,6 +287,8 @@ export default function App() {
         {savePath && <div className="preview-save-path">✓ {savePath}</div>}
         <textarea className="preview-textarea" readOnly value={markdown} spellCheck={false} />
       </div>
-    </div>
+
+      </SidebarInset>
+    </SidebarProvider>
   )
 }

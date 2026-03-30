@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:is(.dark *));
+
 /* ── Reset ── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -17,6 +19,15 @@
   --accent-tag: #166534;   /* green-800 */
   --mono: 'JetBrains Mono', monospace;
   --sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+  /* Shadcn sidebar vars — overridden to match dark theme */
+  --sidebar:                    hsl(215 28% 17%);   /* --surface */
+  --sidebar-foreground:         hsl(214 32% 91%);   /* --text */
+  --sidebar-primary:            hsl(142 71% 38%);   /* --accent */
+  --sidebar-primary-foreground: hsl(0 0% 100%);
+  --sidebar-accent:             hsl(215 25% 27%);   /* --surface-hi */
+  --sidebar-accent-foreground:  hsl(214 32% 91%);
+  --sidebar-border:             hsl(215 20% 27%);   /* --border */
+  --sidebar-ring:               hsl(142 71% 38%);
 }
 
 body {
@@ -28,86 +39,13 @@ body {
 }
 
 /* ── Layout ── */
-.app-layout {
-  display: grid;
-  grid-template-columns: 220px 1fr 1fr;
+/* SidebarProvider handles the sidebar column; SidebarInset gets the rest */
+[data-slot="sidebar-inset"] {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
   height: 100vh;
-}
-
-/* ── Sidebar ── */
-.sidebar {
-  background: var(--surface);
-  border-right: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  padding: 20px 12px;
-  height: 100vh;
-  gap: 4px;
-}
-
-.sidebar-logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 4px 8px 18px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 10px;
-}
-
-.logo-icon {
-  width: 32px;
-  height: 32px;
-  background: var(--accent);
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  flex-shrink: 0;
-}
-
-.logo-text {
-  font-family: var(--mono);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text);
-  letter-spacing: -0.01em;
-}
-
-.sidebar-nav { display: flex; flex-direction: column; gap: 2px; }
-
-.nav-group-label {
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--text-muted);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 0 8px 8px;
-}
-
-.nav-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 12px;
-  border-radius: 8px;
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--text-dim);
-  background: none;
-  border: none;
-  cursor: pointer;
-  width: 100%;
-  text-align: left;
-  transition: background 0.12s, color 0.12s;
-}
-
-.nav-item:hover { background: var(--surface-hi); color: var(--text); }
-
-.nav-item--active {
-  background: var(--bg);
-  color: var(--text);
-  font-weight: 600;
+  overflow: hidden;
+  min-height: unset;
 }
 
 /* ── Form Panel ── */
@@ -311,4 +249,15 @@ textarea { min-height: 76px; line-height: 1.6; }
   padding: 18px 20px;
   resize: none;
   outline: none;
+}
+
+@theme inline {
+  --color-sidebar:                    var(--sidebar);
+  --color-sidebar-foreground:         var(--sidebar-foreground);
+  --color-sidebar-primary:            var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent:             var(--sidebar-accent);
+  --color-sidebar-accent-foreground:  var(--sidebar-accent-foreground);
+  --color-sidebar-border:             var(--sidebar-border);
+  --color-sidebar-ring:               var(--sidebar-ring);
 }
