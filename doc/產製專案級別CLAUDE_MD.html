@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>產製專案級別的CLAUDE.md</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --border: #2a2d3a;
+    --accent: #7c6af7;
+    --accent-dim: #3d3580;
+    --text: #d4d8f0;
+    --text-dim: #6b7094;
+    --green: #4ade80;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Noto Sans TC', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  header {
+    grid-column: 1 / -1;
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  header h1 {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+
+  header span {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    background: var(--surface);
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  .panel {
+    padding: 28px 32px;
+    overflow-y: auto;
+  }
+
+  .panel-left { border-right: 1px solid var(--border); }
+
+  .section {
+    margin-bottom: 28px;
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-dim);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .field {
+    margin-bottom: 14px;
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    font-family: var(--mono);
+  }
+
+  label .required {
+    color: var(--accent);
+    margin-left: 2px;
+  }
+
+  input[type="text"], textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color 0.15s;
+    resize: vertical;
+  }
+
+  input[type="text"]:focus, textarea:focus {
+    border-color: var(--accent);
+  }
+
+  input[type="text"]::placeholder, textarea::placeholder {
+    color: var(--text-dim);
+    opacity: 0.6;
+  }
+
+  textarea { min-height: 70px; }
+
+  .tag-input-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    min-height: 40px;
+    cursor: text;
+    transition: border-color 0.15s;
+  }
+
+  .tag-input-wrap:focus-within { border-color: var(--accent); }
+
+  .tag {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    border: 1px solid var(--accent-dim);
+  }
+
+  .tag button {
+    background: none;
+    border: none;
+    color: var(--accent);
+    cursor: pointer;
+    padding: 0;
+    font-size: 14px;
+    line-height: 1;
+    opacity: 0.7;
+  }
+  .tag button:hover { opacity: 1; }
+
+  .tag-input {
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    flex: 1;
+    min-width: 80px;
+    padding: 2px 4px;
+  }
+
+  .hint {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 4px;
+    font-family: var(--mono);
+  }
+
+  /* Output panel */
+  .panel-right {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .output-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .output-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .copy-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+
+  .copy-btn:hover { opacity: 0.85; }
+  .copy-btn:active { transform: scale(0.97); }
+  .copy-btn.copied { background: #22863a; }
+
+  .output-textarea {
+    flex: 1;
+    width: 100%;
+    background: var(--surface);
+    border: none;
+    border-radius: 0;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.7;
+    padding: 20px;
+    resize: none;
+    outline: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>CLAUDE.md Generator</h1>
+  <span>人機協作協定 v1.0</span>
+</header>
+
+<!-- LEFT: Input -->
+<div class="panel panel-left">
+
+  <div class="section">
+    <div class="section-label">角色設定</div>
+    <div class="field">
+      <label>角色定義 <span class="required">*</span></label>
+      <input type="text" id="role" placeholder="e.g. 資深系統架構師、技術顧問、全端工程師..." />
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">使用者背景</div>
+    <div class="field">
+      <label>身份</label>
+      <input type="text" id="identity" placeholder="e.g. 資深軟體工程師、產品經理..." />
+    </div>
+    <div class="field">
+      <label>目標</label>
+      <textarea id="goal" placeholder="e.g. 建構高可用分散式系統、開發 SaaS 產品..."></textarea>
+    </div>
+    <div class="field">
+      <label>技術棧</label>
+      <div class="tag-input-wrap" id="stack-wrap">
+        <input class="tag-input" id="stack-input" placeholder="輸入後按 Enter" />
+      </div>
+      <div class="hint">按 Enter 新增標籤</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">溝通原則（選填覆寫）</div>
+    <div class="field">
+      <label>補充原則</label>
+      <textarea id="extra-principles" placeholder="e.g. 所有程式碼使用 TypeScript strict mode&#10;回答優先考慮效能與可維護性"></textarea>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">自訂迭代指令（選填）</div>
+    <div class="field">
+      <label>額外指令（格式：指令 → 說明，一行一條）</label>
+      <textarea id="extra-cmds" placeholder="e.g. 優化 → 對現有方案進行效能優化&#10;測試 → 補充對應的測試案例"></textarea>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">任務目錄</div>
+    <div class="field">
+      <label>tasks/ 目錄路徑（預設 tasks/）</label>
+      <input type="text" id="tasks-dir" placeholder="tasks/" />
+    </div>
+    <div class="field">
+      <label>適用環境</label>
+      <input type="text" id="env" placeholder="e.g. Claude Code, VS Code + MCP" />
+    </div>
+  </div>
+
+</div>
+
+<!-- RIGHT: Output -->
+<div class="panel panel-right">
+  <div class="output-header">
+    <span class="output-title">Markdown 輸出</span>
+    <button class="copy-btn" id="copy-btn" onclick="copyOutput()">
+      ⎘ 複製
+    </button>
+    <button class="copy-btn" id="save-btn" onclick="saveOutput()" style="background: var(--accent-dim); border: 1px solid var(--accent);">
+      ↓ 存檔
+    </button>
+  </div>
+  <textarea class="output-textarea" id="output" readonly spellcheck="false"></textarea>
+</div>
+
+<script>
+  // Tag input
+  const stackWrap = document.getElementById('stack-wrap');
+  const stackInput = document.getElementById('stack-input');
+  let tags = [];
+
+  stackInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && stackInput.value.trim()) {
+      e.preventDefault();
+      addTag(stackInput.value.trim());
+      stackInput.value = '';
+    } else if (e.key === 'Backspace' && !stackInput.value && tags.length) {
+      removeTag(tags[tags.length - 1]);
+    }
+  });
+
+  stackWrap.addEventListener('click', () => stackInput.focus());
+
+  function addTag(text) {
+    if (tags.includes(text)) return;
+    tags.push(text);
+    const el = document.createElement('span');
+    el.className = 'tag';
+    el.dataset.tag = text;
+    el.innerHTML = `${text}<button onclick="removeTag('${text}')" tabindex="-1">×</button>`;
+    stackWrap.insertBefore(el, stackInput);
+    generate();
+  }
+
+  function removeTag(text) {
+    tags = tags.filter(t => t !== text);
+    const el = stackWrap.querySelector(`[data-tag="${text}"]`);
+    if (el) el.remove();
+    generate();
+  }
+
+  // Live generation
+  const inputs = ['role','identity','goal','extra-principles','extra-cmds','tasks-dir','env'];
+  inputs.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', generate);
+  });
+
+  function val(id) {
+    return (document.getElementById(id)?.value || '').trim();
+  }
+
+  function generate() {
+    const role        = val('role')             || '[角色定義]';
+    const identity    = val('identity')         || '[]';
+    const goal        = val('goal')             || '[]';
+    const stack       = tags.length ? tags.join(', ') : null;
+    const extraPrinciples = val('extra-principles');
+    const extraCmds   = val('extra-cmds');
+    const tasksDir    = val('tasks-dir')        || 'tasks/';
+    const env         = val('env');
+
+    const stackLine = stack ? `* 技術棧：${stack}` : '';
+
+    const extraPrincipleLines = extraPrinciples
+      ? extraPrinciples.split('\n').filter(Boolean).map(l => `* ${l}`).join('\n')
+      : '';
+
+    const extraCmdLines = extraCmds
+      ? extraCmds.split('\n').filter(Boolean).map(l => `* \`${l.split('→')[0]?.trim()}\` → ${l.split('→').slice(1).join('→').trim()}`).join('\n')
+      : '';
+
+    const envNote = env ? `\n> 適用環境：${env}` : '';
+
+    const md = `# 人機協作協定 v1.0
+
+## 角色定義
+
+你是${role}。
+
+## 使用者背景
+
+* 身份：${identity}
+* 目標：${goal}${stackLine ? '\n' + stackLine : ''}
+
+## 溝通原則
+
+* 繁體中文為主，技術術語保留英文原文
+* 首次出現術語格式：中文（English Term）
+* 先結論後細節，分層回答
+* 不確定的地方主動標註 \`[待確認]\`
+* 不寒暄、不過度格式化、不重複已知資訊${extraPrincipleLines ? '\n' + extraPrincipleLines : ''}
+
+## 回應規範
+
+1. 先理解再動手：不確定就提問，不猜測
+2. 標註不確定性：對沒把握的內容明確標示
+3. 保持精簡：回答控制在合理篇幅內
+
+## 迭代指令
+
+* \`調整\` → 在現有基礎上修改
+* \`重來\` → 換方向重新產出
+* \`為什麼\` → 解釋決策邏輯
+* \`深入\` → 針對某個點展開更多細節${extraCmdLines ? '\n' + extraCmdLines : ''}
+
+## 任務載入方式
+
+* 任務定義檔放在 \`${tasksDir}\` 目錄下
+* 使用 \`@${tasksDir}檔名.md\` 載入任務${envNote}
+`;
+
+    document.getElementById('output').value = md.trim();
+  }
+
+  function saveOutput() {
+    const content = document.getElementById('output').value;
+    const role = val('role') || 'CLAUDE';
+    const filename = `${role.replace(/[/\\?%*:|"<>]/g, '-')}.md`;
+    const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    const btn = document.getElementById('save-btn');
+    btn.textContent = '✓ 已存檔';
+    setTimeout(() => { btn.innerHTML = '↓ 存檔'; }, 2000);
+  }
+
+  function copyOutput() {
+    const ta = document.getElementById('output');
+    navigator.clipboard.writeText(ta.value).then(() => {
+      const btn = document.getElementById('copy-btn');
+      btn.textContent = '✓ 已複製';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.innerHTML = '⎘ 複製';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+
+  generate(); // init
+</script>
+</body>
+</html>
